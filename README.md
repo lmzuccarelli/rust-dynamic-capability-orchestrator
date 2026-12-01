@@ -5,7 +5,8 @@ skills. Autonomous agents are an optional escalation path, not the default unit
 of work.
 
 Historical phase checkpoints and feature details are in
-[`docs/PHASES.md`](docs/PHASES.md).
+[`docs/PHASES.md`](docs/PHASES.md). Abbreviations and domain terms are defined
+in [`docs/GLOSSARY.md`](docs/GLOSSARY.md).
 
 ## Architecture
 
