@@ -1,0 +1,6 @@
+/target
+/templates/**/target
+/templates/**/Cargo.lock
+.env
+*.db
+/docs

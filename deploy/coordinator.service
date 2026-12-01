@@ -1,0 +1,25 @@
+[Unit]
+Description=DCO Coordinator
+Documentation=file:/usr/share/doc/dco/OPERATIONS.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=dco
+Group=dco
+EnvironmentFile=-/etc/dco/coordinator.env
+ExecStart=/usr/local/bin/dco-coordinator --config /etc/dco/coordinator.json
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=45s
+KillSignal=SIGTERM
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/dco
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

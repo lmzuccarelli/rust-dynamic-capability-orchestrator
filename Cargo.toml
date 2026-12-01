@@ -1,0 +1,37 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/dco-core",
+    "crates/dco-registry",
+    "crates/dco-security",
+    "crates/dco-runtime",
+    "crates/dco-history",
+    "crates/dco-orchestrator",
+    "crates/dco-agents",
+    "crates/dco-models",
+    "crates/dco-adapters",
+    "crates/dco-sandbox",
+    "crates/dco-coordination",
+    "crates/dco-observability",
+    "crates/dco-deploy",
+    "crates/dco-conformance",
+    "crates/dco-cli",
+    "crates/dco-readiness",
+    "crates/dco-skills",
+    "crates/dco-demo",
+]
+
+[workspace.package]
+edition = "2021"
+license = "MIT"
+version = "0.1.0"
+
+[workspace.dependencies]
+async-trait = "0.1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "sync", "time"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+ring = "0.17"

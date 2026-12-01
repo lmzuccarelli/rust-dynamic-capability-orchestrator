@@ -1,0 +1,13 @@
+[package]
+name = "dco-registry"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+dco-core = { path = "../dco-core" }
+thiserror.workspace = true
+
+[dev-dependencies]
+async-trait.workspace = true
+serde_json.workspace = true

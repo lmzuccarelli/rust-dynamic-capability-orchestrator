@@ -1,0 +1,15 @@
+[package]
+name = "dco-skill-template"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[workspace]
+
+[dependencies]
+async-trait = "0.1"
+dco-core = { path = "../../crates/dco-core" }
+serde_json = "1"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt"] }

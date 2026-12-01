@@ -1,0 +1,40 @@
+{
+  "config_version": 1,
+  "role": "coordinator",
+  "service_name": "dco-coordinator",
+  "storage": {
+    "workflow_journal_path": "/var/lib/dco/workflow-journal.jsonl",
+    "execution_history_path": "/var/lib/dco/executions.jsonl",
+    "policy_snapshot_path": "/var/lib/dco/policy.json",
+    "agent_lifecycle_path": "/var/lib/dco/agents.jsonl",
+    "backup_directory": "/var/lib/dco/backups"
+  },
+  "coordination": {
+    "root": "/var/lib/dco/coordination",
+    "lock_timeout_ms": 5000,
+    "stale_lock_after_ms": 30000
+  },
+  "shutdown": {
+    "drain_timeout_ms": 30000,
+    "grace_period_ms": 10000
+  },
+  "observability": {
+    "metrics_enabled": true,
+    "health_bind": "127.0.0.1:8080",
+    "metrics_bind": "127.0.0.1:9090"
+  },
+  "model": {
+    "base_url": "https://api.example.invalid/v1",
+    "model": "example-model",
+    "credential": {
+      "source": "env",
+      "name": "DCO_MODEL_API_KEY"
+    },
+    "timeout_ms": 30000,
+    "max_attempts": 2
+  },
+  "sandbox": {
+    "backend": "platform-default",
+    "default_timeout_ms": 30000
+  }
+}

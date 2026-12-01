@@ -1,0 +1,15 @@
+[package]
+name = "dco-conformance"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+dco-adapters = { path = "../dco-adapters" }
+dco-core = { path = "../dco-core" }
+serde_json.workspace = true
+
+[dev-dependencies]
+async-trait.workspace = true
+dco-skills = { path = "../dco-skills" }
+tokio.workspace = true

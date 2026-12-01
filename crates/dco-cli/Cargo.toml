@@ -1,0 +1,13 @@
+[package]
+name = "dco-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "dcoctl"
+path = "src/main.rs"
+
+[dependencies]
+dco-deploy = { path = "../dco-deploy" }
+thiserror.workspace = true

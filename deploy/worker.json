@@ -1,0 +1,46 @@
+{
+  "config_version": 1,
+  "role": "worker",
+  "service_name": "dco-worker",
+  "storage": {
+    "workflow_journal_path": "/var/lib/dco/worker/workflow-journal.jsonl",
+    "execution_history_path": "/var/lib/dco/worker/executions.jsonl",
+    "policy_snapshot_path": "/var/lib/dco/worker/policy.json",
+    "agent_lifecycle_path": "/var/lib/dco/worker/agents.jsonl",
+    "backup_directory": "/var/lib/dco/worker/backups"
+  },
+  "coordination": {
+    "root": "/var/lib/dco/coordination",
+    "lock_timeout_ms": 5000,
+    "stale_lock_after_ms": 30000
+  },
+  "worker": {
+    "worker_id": "worker-1",
+    "coordinator_endpoint": "https://coordinator.internal:8443",
+    "max_concurrency": 4,
+    "heartbeat_interval_ms": 5000,
+    "credential": {
+      "source": "env",
+      "name": "DCO_WORKER_CREDENTIAL"
+    },
+    "skills": [
+      {
+        "skill_id": "text.uppercase",
+        "skill_version": "0.1.0"
+      }
+    ]
+  },
+  "shutdown": {
+    "drain_timeout_ms": 30000,
+    "grace_period_ms": 10000
+  },
+  "observability": {
+    "metrics_enabled": true,
+    "health_bind": "127.0.0.1:8081",
+    "metrics_bind": "127.0.0.1:9091"
+  },
+  "sandbox": {
+    "backend": "platform-default",
+    "default_timeout_ms": 30000
+  }
+}
