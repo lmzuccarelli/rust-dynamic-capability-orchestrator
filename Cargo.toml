@@ -24,7 +24,7 @@ members = [
 [workspace.package]
 edition = "2021"
 license = "MIT"
-version = "0.1.0"
+version = "0.2.18"
 
 [workspace.dependencies]
 async-trait = "0.1"

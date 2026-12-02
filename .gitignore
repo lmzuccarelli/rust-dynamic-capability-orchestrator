@@ -3,4 +3,7 @@
 /templates/**/Cargo.lock
 .env
 *.db
+/docs/DESIGN.md
+/docs/DEMO_SCRIPT.md
+/scripts/demo-vide.sh
 

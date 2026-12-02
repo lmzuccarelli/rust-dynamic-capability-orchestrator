@@ -1,3 +1,5 @@
+use std::fmt;
+use std::io::IsTerminal;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -18,6 +20,42 @@ use dco_runtime::{ExecutionEngine, ExecutionNode, ExecutionPlan};
 use dco_security::{CapabilityGrant, IdentityPolicy};
 use dco_skills::{ProtectedEchoSkill, TextAnalysisSummarySkill, UppercaseSkill, WordCountSkill};
 use serde_json::json;
+use tracing::{info, Event, Subscriber};
+use tracing_subscriber::fmt::format::{FormatEvent, FormatFields, Writer};
+use tracing_subscriber::fmt::FmtContext;
+use tracing_subscriber::registry::LookupSpan;
+
+struct CustomFormat;
+
+impl<S, N> FormatEvent<S, N> for CustomFormat
+where
+    S: Subscriber + for<'a> LookupSpan<'a>,
+    N: for<'a> FormatFields<'a> + 'static,
+{
+    fn format_event(
+        &self,
+        ctx: &FmtContext<'_, S, N>,
+        mut writer: Writer<'_>,
+        event: &Event<'_>,
+    ) -> fmt::Result {
+        use colored::Colorize;
+
+        let ts = chrono::Local::now()
+            .format("%Y-%m-%d %H:%M:%S%.3f")
+            .to_string();
+        let level = match *event.metadata().level() {
+            tracing::Level::ERROR => format!("[ ERROR {ts} ]").bright_red().bold(),
+            tracing::Level::WARN => format!("[ WARN  {ts} ]").bright_yellow().bold(),
+            tracing::Level::INFO => format!("[ INFO  {ts} ]").bright_blue().bold(),
+            tracing::Level::DEBUG => format!("[ DEBUG {ts} ]").bright_green().bold(),
+            tracing::Level::TRACE => format!("[ TRACE {ts} ]").bright_cyan().bold(),
+        };
+
+        write!(writer, "{level} : ")?;
+        ctx.field_format().format_fields(writer.by_ref(), event)?;
+        writeln!(writer)
+    }
+}
 
 struct DemoAgent {
     descriptor: AgentDescriptor,
@@ -43,7 +81,7 @@ impl Agent for DemoAgent {
     }
 
     async fn initialize(&self, context: &AgentContext) -> Result<(), AgentError> {
-        println!(
+        info!(
             "Agent initialized: agent={} execution={}",
             context.agent_id(),
             context.execution_id()
@@ -56,16 +94,16 @@ impl Agent for DemoAgent {
         context: AgentContext,
         task: AgentTask,
     ) -> Result<AgentOutcome, AgentError> {
-        println!("Agent budget: {:?}", context.budget());
+        info!("Agent budget: {:?}", context.budget());
         let discovered = context.discover_skills("uppercase", 3).await?;
-        println!(
+        info!(
             "Agent capability discovery: {:?}",
             discovered
                 .iter()
                 .map(|manifest| &manifest.id)
                 .collect::<Vec<_>>()
         );
-        println!(
+        info!(
             "Agent running: agent={} task={} goal={}",
             context.agent_id(),
             context.task_id(),
@@ -97,7 +135,7 @@ impl Agent for DemoAgent {
     }
 
     async fn stop(&self, context: &AgentContext) -> Result<(), AgentError> {
-        println!(
+        info!(
             "Agent stopped: agent={} execution={}",
             context.agent_id(),
             context.execution_id()
@@ -134,7 +172,8 @@ impl Agent for DemoChildAgent {
         context: AgentContext,
         task: AgentTask,
     ) -> Result<AgentOutcome, AgentError> {
-        println!(
+        println!();
+        info!(
             "Child agent running: agent={} parent={:?} depth={}",
             context.agent_id(),
             context.parent_agent_id(),
@@ -196,9 +235,11 @@ impl AgentDelegationAuthorizer for DemoDelegationAuthorizer {
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    // Setup logging: a single tracing pipeline with the custom colored format.
     tracing_subscriber::fmt()
-        .with_env_filter("info")
-        .without_time()
+        .with_ansi(std::io::stdout().is_terminal())
+        .event_format(CustomFormat)
+        .with_env_filter("debug")
         .init();
 
     let registry = Arc::new(SkillRegistry::new());
@@ -227,12 +268,14 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             .with_lifecycle_store(lifecycle_store);
     let orchestrator = Orchestrator::new(engine).with_agent_supervisor(agent_supervisor);
 
-    println!("Registered skills: {:?}", registry.list()?);
+    println!();
+    info!("Registered skills: {:?}", registry.list()?);
 
+    println!();
     // Phase 2.0: discover capabilities and ask a provider-neutral planner
     // to produce a plan from the user's goal.
     let discovered = orchestrator.discover_capabilities("uppercase count words", 10)?;
-    println!(
+    info!(
         "Discovered capabilities: {:?}",
         discovered
             .iter()
@@ -240,6 +283,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             .collect::<Vec<_>>()
     );
 
+    println!();
     let planning_request = PlanningRequest::new(
         "uppercase count words and summarize",
         json!({ "text": "Dynamic Capability Orchestration in Rust" }),
@@ -248,7 +292,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     .with_max_skills(4);
 
     let dynamic_plan = orchestrator.plan(&DeterministicPlanner, &planning_request)?;
-    println!(
+    info!(
         "Schema-composed planner selected: {:?}",
         dynamic_plan
             .nodes
@@ -261,7 +305,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let dynamic_report = orchestrator
         .execute_plan(dynamic_plan, dynamic_context)
         .await?;
-    println!("Schema-composed outputs: {:?}", dynamic_report.outputs);
+    println!();
+    info!("Schema-composed outputs: {:?}", dynamic_report.outputs);
 
     // Phase 2.2: bounded route/action selection avoids invoking a planner for
     // a straightforward request. The runtime still performs authorization.
@@ -281,7 +326,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         json!({ "text": "Routed capability execution" }),
     );
     let decision = orchestrator.route(&router, &route_request)?;
-    println!(
+    println!();
+    info!(
         "Route decision: route={} action={} skill={}",
         decision.route_id, decision.action_id, decision.skill_id
     );
@@ -291,7 +337,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             SkillContext::new("task-routed", "execution-routed", vec![]),
         )
         .await?;
-    println!("Routed result: {routed_result}");
+    println!();
+    info!("Routed result: {routed_result}");
 
     let context = SkillContext::new("task-001", "execution-001", vec![]);
     let input = json!({ "text": "Dynamic Capability Orchestration in Rust" });
@@ -303,9 +350,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .invoke_skill("text.word_count", context, input)
         .await?;
 
-    println!("Uppercase result: {uppercase}");
+    println!();
+    info!("Uppercase result: {uppercase}");
 
-    println!("Word count result: {word_count}");
+    println!();
+    info!("Word count result: {word_count}");
 
     // A DAG runs the two independent text skills concurrently, then binds
     // their structured outputs into the summary skill's input.
@@ -328,10 +377,14 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ])
     .with_max_concurrency(4);
 
+    println!();
     let dag_context = SkillContext::new("task-004", "execution-004", vec![]);
     let report = orchestrator.execute_plan(plan, dag_context).await?;
-    println!("DAG completion order: {:?}", report.completion_order);
-    println!("DAG summary: {}", report.outputs["summary"]);
+    println!();
+    info!("DAG completion order: {:?}", report.completion_order);
+    println!();
+    info!("DAG summary: {}", report.outputs["summary"]);
+    println!();
 
     // This demonstrates that a manifest declaration alone grants no access.
     let denied_context = SkillContext::new("task-002", "execution-002", vec![]);
@@ -342,7 +395,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             json!({ "message": "This should be denied" }),
         )
         .await;
-    println!("Protected skill without caller grant: {denied:?}");
+    info!("Protected skill without caller grant: {denied:?}");
 
     // The same skill succeeds when the trusted host supplies the principal.
     // IdentityPolicy resolves its grant from host-configured policy state;
@@ -358,7 +411,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             json!({ "message": "Permission granted to trusted principal" }),
         )
         .await?;
-    println!("Protected skill with scoped host grant: {allowed}");
+    info!("Protected skill with scoped host grant: {allowed}");
 
     // Phase 5.1: the orchestrator mediates agent creation through a host-owned
     // authorizer and exposes an explicit lifecycle handle. The agent itself
@@ -379,7 +432,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let agent_handle = orchestrator
         .spawn_agent(agent_request, AgentOwnerId::new("demo-host")?)
         .await?;
-    println!(
+    println!();
+    info!(
         "Agent state after creation: {:?}",
         agent_handle.status()?.state
     );
@@ -390,14 +444,14 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         json!({ "text": "agent lifecycle" }),
     )?;
     let agent_outcome = orchestrator.run_agent(&agent_handle, agent_task).await?;
-    println!("Agent outcome: {}", agent_outcome.output);
+    info!("Agent outcome: {}", agent_outcome.output);
 
     let agent_status = orchestrator.shutdown_agent(agent_handle).await?;
-    println!("Agent final state: {:?}", agent_status.state);
+    info!("Agent final state: {:?}", agent_status.state);
 
     let reopened_lifecycle = JsonlAgentLifecycleStore::open(&lifecycle_path)?;
     if let Some(record) = reopened_lifecycle.load(&AgentId::new("demo-agent")?)? {
-        println!(
+        info!(
             "Persisted agent lifecycle: state={:?} task={:?} execution={:?}",
             record.state, record.last_task_id, record.last_execution_id
         );

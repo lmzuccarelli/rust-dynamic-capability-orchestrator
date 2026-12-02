@@ -187,6 +187,7 @@ rollback policy is in [`docs/UPGRADES.md`](docs/UPGRADES.md). See
 - Conformance: `make conformance` / `cargo test -p dco-conformance`.
 - CLI: `cargo run -p dco-cli -- config validate deploy/coordinator.json`.
 - Local/secured/agent demo: `make demo`.
+- Video demo storyboard and runner: `docs/DEMO_SCRIPT.md`, `scripts/demo-video.sh`.
 - Distributed demo: `make distributed-demo`.
 - Versioning policy: [`docs/VERSIONING.md`](docs/VERSIONING.md).
 - End-to-end catalogue: [`docs/EXAMPLES.md`](docs/EXAMPLES.md).

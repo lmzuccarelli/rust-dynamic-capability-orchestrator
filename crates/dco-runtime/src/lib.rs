@@ -253,7 +253,7 @@ impl ExecutionEngine {
 
         match evaluation.result {
             Ok(()) => {
-                tracing::info!(
+                tracing::debug!(
                     task_id = %context.task_id,
                     execution_id = %context.execution_id,
                     skill_id = %manifest.id,
@@ -430,7 +430,7 @@ impl ExecutionEngine {
         // Authorization is enforced by trusted Rust code before skill execution.
         self.authorize(&manifest, &context)?;
 
-        tracing::info!(
+        tracing::debug!(
             task_id = %context.task_id,
             execution_id = %context.execution_id,
             skill_id = %manifest.id,
@@ -452,7 +452,7 @@ impl ExecutionEngine {
             }
         };
 
-        tracing::info!(
+        tracing::debug!(
             task_id = %context.task_id,
             execution_id = %context.execution_id,
             skill_id = %manifest.id,

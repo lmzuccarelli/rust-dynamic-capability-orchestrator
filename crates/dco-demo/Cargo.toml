@@ -3,9 +3,12 @@ name = "dco-demo"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+default-run = "dco-demo"
 
 [dependencies]
 async-trait.workspace = true
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+colored = "2"
 dco-core = { path = "../dco-core" }
 dco-history = { path = "../dco-history" }
 dco-registry = { path = "../dco-registry" }
@@ -15,4 +18,5 @@ dco-orchestrator = { path = "../dco-orchestrator", features = ["agents"] }
 dco-skills = { path = "../dco-skills" }
 serde_json.workspace = true
 tokio.workspace = true
+tracing.workspace = true
 tracing-subscriber.workspace = true
