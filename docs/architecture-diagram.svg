@@ -1,0 +1,293 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="diagramTitle diagramDesc">
+  <title id="diagramTitle">DCO — Dynamic Capability Orchestrator architecture</title>
+  <desc id="diagramDesc">A user request enters the orchestrator, which routes intent, discovers capabilities and plans a validated execution plan. The plan is authorized by the policy engine and executed by the DAG scheduler against local Rust skills. Optional feature-gated paths lead to distributed workers and autonomous agents.</desc>
+
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FBFCFE"/>
+      <stop offset="0.55" stop-color="#F6F8FC"/>
+      <stop offset="1" stop-color="#F2F5FB"/>
+    </linearGradient>
+    <radialGradient id="glowIndigo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#6366F1" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#6366F1" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowTeal" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#14B8A6" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#14B8A6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowViolet" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#A855F7" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#A855F7" stop-opacity="0"/>
+    </radialGradient>
+
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%">
+      <feDropShadow dx="0" dy="3" stdDeviation="7" flood-color="#0F172A" flood-opacity="0.07"/>
+    </filter>
+    <filter id="shadowSoft" x="-30%" y="-30%" width="160%" height="180%">
+      <feDropShadow dx="0" dy="1" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.05"/>
+    </filter>
+
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#94A3B8"/>
+    </marker>
+    <marker id="arrow-indigo" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#818CF8"/>
+    </marker>
+    <marker id="arrow-violet" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#C084FC"/>
+    </marker>
+    <marker id="arrow-cyan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#22D3EE"/>
+    </marker>
+    <marker id="arrow-cyan-sm" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#67E8F9"/>
+    </marker>
+
+    <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="8" r="3.4"/>
+      <path d="M5 20c0-3.4 3.1-5.6 7-5.6s7 2.2 7 5.6"/>
+    </symbol>
+    <symbol id="i-route" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="6" cy="5" r="2.4"/>
+      <circle cx="18" cy="7" r="2.4"/>
+      <circle cx="6" cy="19" r="2.4"/>
+      <path d="M18 9.4a9 9 0 0 1-9 9M8.4 5H13a5 5 0 0 1 5 2"/>
+    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+      <circle cx="10.5" cy="10.5" r="6"/>
+      <path d="M15.2 15.2 20 20"/>
+    </symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/>
+      <path d="M4.5 5.5v6c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-6"/>
+      <path d="M4.5 11.5v6c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-6"/>
+    </symbol>
+    <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+      <path d="M9 6h11M9 12h11M9 18h11"/>
+      <circle cx="4.6" cy="6" r="1.1" fill="currentColor" stroke="none"/>
+      <circle cx="4.6" cy="12" r="1.1" fill="currentColor" stroke="none"/>
+      <circle cx="4.6" cy="18" r="1.1" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-checkdoc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/>
+      <path d="M14 3v5h5"/>
+      <path d="m9 14.5 2.2 2.2L16 12"/>
+    </symbol>
+    <symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8 5.5 19 12 8 18.5z"/>
+    </symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3 19 6v5.2c0 4.4-2.9 7.9-7 9.8-4.1-1.9-7-5.4-7-9.8V6z"/>
+      <path d="m9 12 2.2 2.2L15.5 10"/>
+    </symbol>
+    <symbol id="i-dag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+      <circle cx="12" cy="4.5" r="2.3"/>
+      <circle cx="5" cy="13" r="2.3"/>
+      <circle cx="19" cy="13" r="2.3"/>
+      <circle cx="12" cy="21" r="2.3"/>
+      <path d="M10.6 6.5 6.2 11M13.4 6.5 17.8 11M6.1 15.3l4 3.4M17.9 15.3l-4 3.4"/>
+    </symbol>
+    <symbol id="i-cube" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/>
+      <path d="m4.2 7.6 7.8 4.3 7.8-4.3M12 12v9"/>
+    </symbol>
+    <symbol id="i-bot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="4" y="7.5" width="16" height="12.5" rx="3"/>
+      <path d="M12 3.5v4"/>
+      <circle cx="9" cy="13.5" r="1" fill="currentColor" stroke="none"/>
+      <circle cx="15" cy="13.5" r="1" fill="currentColor" stroke="none"/>
+      <path d="M9.5 16.5h5"/>
+    </symbol>
+    <symbol id="i-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3.5" y="4.5" width="17" height="6.5" rx="2"/>
+      <rect x="3.5" y="13" width="17" height="6.5" rx="2"/>
+      <path d="M7 7.7h.1M7 16.2h.1M11 7.7h6M11 16.2h6"/>
+    </symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="5" y="10.5" width="14" height="9.5" rx="2"/>
+      <path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>
+    </symbol>
+  </defs>
+
+  <!-- background -->
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <ellipse cx="640" cy="330" rx="620" ry="340" fill="url(#glowIndigo)"/>
+  <ellipse cx="520" cy="860" rx="470" ry="220" fill="url(#glowTeal)"/>
+  <ellipse cx="1360" cy="560" rx="330" ry="330" fill="url(#glowViolet)"/>
+
+  <!-- title -->
+  <text x="64" y="58" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="30" font-weight="700" fill="#0F172A" letter-spacing="-0.7">DCO — Dynamic Capability Orchestrator</text>
+  <text x="64" y="86" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" fill="#64748B">Capability-first execution: deterministic by default, distributed or agentic only when justified.</text>
+
+  <!-- legend -->
+  <line x1="1146" y1="52" x2="1180" y2="52" stroke="#94A3B8" stroke-width="2.2" marker-end="url(#arrow-ink)"/>
+  <text x="1190" y="56" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" fill="#64748B">request path</text>
+  <line x1="1290" y1="52" x2="1322" y2="52" stroke="#A78BFA" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#arrow-violet)"/>
+  <text x="1332" y="56" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" fill="#64748B">optional / feature-gated</text>
+
+  <!-- connectors -->
+  <line x1="550" y1="158" x2="550" y2="186" stroke="#94A3B8" stroke-width="2.2" marker-end="url(#arrow-ink)"/>
+  <line x1="770" y1="288" x2="793" y2="288" stroke="#818CF8" stroke-width="1.8" marker-end="url(#arrow-indigo)"/>
+  <line x1="550" y1="510" x2="550" y2="542" stroke="#94A3B8" stroke-width="2.2" marker-end="url(#arrow-ink)"/>
+  <line x1="550" y1="610" x2="550" y2="628" stroke="#94A3B8" stroke-width="2.2" marker-end="url(#arrow-ink)"/>
+  <line x1="730" y1="671" x2="766" y2="671" stroke="#FDA4AF" stroke-width="2"/>
+  <circle cx="732" cy="671" r="2.6" fill="#FDA4AF"/>
+  <circle cx="764" cy="671" r="2.6" fill="#FDA4AF"/>
+  <line x1="550" y1="708" x2="550" y2="730" stroke="#94A3B8" stroke-width="2.2" marker-end="url(#arrow-ink)"/>
+  <line x1="550" y1="800" x2="550" y2="820" stroke="#94A3B8" stroke-width="2.2" marker-end="url(#arrow-ink)"/>
+
+  <!-- optional agent connector -->
+  <line x1="1000" y1="300" x2="1053" y2="300" stroke="#C084FC" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrow-violet)"/>
+  <text x="1008" y="289" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#A855F7" letter-spacing="0.4">optional</text>
+
+  <!-- distributed connector -->
+  <path d="M710 768 H988 Q1000 768 1000 756 V651 Q1000 639 1012 639 H1053" fill="none" stroke="#22D3EE" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrow-cyan)"/>
+  <text x="726" y="757" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#0891B2">placement policy selects local vs remote</text>
+
+  <!-- user -->
+  <rect x="400" y="112" width="300" height="46" rx="23" fill="#0F172A" filter="url(#shadow)"/>
+  <use href="#i-user" x="424" y="123" width="22" height="22" color="#CBD5E1"/>
+  <text x="458" y="140" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="600" fill="#F8FAFC">User / Application</text>
+
+  <!-- orchestrator panel -->
+  <rect x="100" y="192" width="900" height="318" rx="18" fill="#FFFFFF" stroke="#E2E8F0" filter="url(#shadow)"/>
+  <text x="130" y="222" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#4F46E5" letter-spacing="1.6">ORCHESTRATOR</text>
+  <text x="256" y="222" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" fill="#94A3B8">control plane · discovery, routing, planning</text>
+  <rect x="828" y="205" width="142" height="23" rx="11.5" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="899" y="220.5" text-anchor="middle" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#64748B">provider-neutral</text>
+
+  <!-- router -->
+  <rect x="130" y="244" width="440" height="242" rx="14" fill="#F8FAFF" stroke="#C7D2FE"/>
+  <rect x="150" y="262" width="36" height="36" rx="10" fill="#EEF2FF"/>
+  <use href="#i-route" x="158" y="270" width="20" height="20" color="#4F46E5"/>
+  <text x="198" y="280" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="16.5" font-weight="700" fill="#1E1B4B">Capability Router</text>
+  <text x="198" y="299" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" fill="#64748B">deterministic · optional Jev</text>
+  <line x1="150" y1="316" x2="550" y2="316" stroke="#E0E7FF" stroke-width="1"/>
+
+  <rect x="150" y="330" width="400" height="62" rx="10" fill="#FFFFFF" stroke="#DBEAFE"/>
+  <circle cx="170" cy="361" r="4" fill="#6366F1"/>
+  <text x="184" y="355" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#334155">Confidence + abstention</text>
+  <text x="184" y="374" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#64748B">optional deterministic fallback</text>
+
+  <rect x="150" y="404" width="400" height="66" rx="10" fill="#FFFFFF" stroke="#DBEAFE"/>
+  <circle cx="170" cy="437" r="4" fill="#6366F1"/>
+  <text x="184" y="431" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#334155">Route → Action → typed parameters</text>
+  <text x="184" y="450" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#64748B">validated against the registered skill schema</text>
+
+  <!-- discovery + registry -->
+  <rect x="595" y="244" width="175" height="88" rx="12" fill="#FFFFFF" stroke="#C7D2FE" filter="url(#shadowSoft)"/>
+  <text x="611" y="276" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#312E81">Capability Discovery</text>
+  <text x="611" y="296" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#64748B">lexical match · tags</text>
+
+  <rect x="800" y="244" width="170" height="88" rx="12" fill="#FFFFFF" stroke="#C7D2FE" filter="url(#shadowSoft)"/>
+  <use href="#i-layers" x="816" y="258" width="16" height="16" color="#6366F1"/>
+  <text x="838" y="271" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#312E81">Skill Registry</text>
+  <text x="816" y="296" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#64748B">manifest catalog</text>
+
+  <!-- planner -->
+  <rect x="595" y="352" width="375" height="134" rx="12" fill="#FFFFFF" stroke="#C7D2FE" filter="url(#shadowSoft)"/>
+  <text x="613" y="374" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#4F46E5" letter-spacing="1.3">PLANNER INTERFACE</text>
+  <rect x="613" y="386" width="165" height="44" rx="9" fill="#EEF2FF" stroke="#C7D2FE"/>
+  <text x="625" y="405" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#1E1B4B">Deterministic planner</text>
+  <text x="625" y="420" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#6366F1">current</text>
+  <rect x="790" y="386" width="163" height="44" rx="9" fill="#FAF5FF" stroke="#D8B4FE" stroke-dasharray="4 3"/>
+  <text x="802" y="405" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#581C87">LLM planner</text>
+  <text x="802" y="420" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#9333EA">future adapter</text>
+  <text x="613" y="457" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#64748B">Plans are proposals; the runtime authorizes them.</text>
+
+  <!-- design invariant note -->
+  <rect x="100" y="648" width="230" height="130" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-dasharray="4 4" filter="url(#shadowSoft)"/>
+  <use href="#i-lock" x="118" y="665" width="15" height="15" color="#94A3B8"/>
+  <text x="140" y="677" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" fill="#94A3B8" letter-spacing="1.3">DESIGN INVARIANT</text>
+  <text x="118" y="705" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="600" fill="#334155">The planner proposes.</text>
+  <text x="118" y="726" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="600" fill="#334155">The runtime authorizes.</text>
+  <line x1="118" y1="742" x2="312" y2="742" stroke="#F1F5F9"/>
+  <text x="118" y="761" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#94A3B8">No model output is a grant.</text>
+
+  <!-- validated plan -->
+  <rect x="370" y="548" width="360" height="62" rx="12" fill="#FFFBEB" stroke="#FDE68A" filter="url(#shadow)"/>
+  <circle cx="396" cy="579" r="13" fill="#FEF3C7" stroke="#FDE68A"/>
+  <use href="#i-checkdoc" x="387" y="570" width="18" height="18" color="#B45309"/>
+  <text x="420" y="575" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="15.5" font-weight="700" fill="#78350F">Validated Execution Plan</text>
+  <text x="420" y="594" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" fill="#92400E">resolved · cycle-checked · inputs bound</text>
+
+  <!-- execution engine -->
+  <rect x="370" y="634" width="360" height="74" rx="12" fill="#F0FDFA" stroke="#99F6E4" filter="url(#shadow)"/>
+  <rect x="386" y="650" width="30" height="30" rx="8" fill="#CCFBF1"/>
+  <use href="#i-play" x="393" y="657" width="16" height="16" color="#0F766E"/>
+  <text x="430" y="662" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="15.5" font-weight="700" fill="#134E4A">Execution Engine</text>
+  <text x="430" y="682" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" fill="#0F766E">preflight · budgets · cancellation · audit</text>
+
+  <!-- policy engine -->
+  <rect x="770" y="644" width="210" height="54" rx="11" fill="#FFF1F2" stroke="#FECDD3" filter="url(#shadowSoft)"/>
+  <use href="#i-shield" x="786" y="659" width="19" height="19" color="#BE123C"/>
+  <text x="812" y="664" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#9F1239">Policy Engine</text>
+  <text x="812" y="681" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.3" fill="#BE123C">authorize every node</text>
+
+  <!-- DAG scheduler -->
+  <rect x="390" y="736" width="320" height="64" rx="12" fill="#F0F9FF" stroke="#BAE6FD" filter="url(#shadow)"/>
+  <rect x="408" y="752" width="28" height="28" rx="8" fill="#DBEAFE"/>
+  <use href="#i-dag" x="414" y="758" width="16" height="16" color="#0369A1"/>
+  <text x="448" y="760" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#0C4A6E">DAG Scheduler</text>
+  <text x="448" y="779" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#0369A1">dependency-aware · bounded concurrency</text>
+
+  <!-- local skills -->
+  <rect x="350" y="826" width="400" height="58" rx="12" fill="#ECFDF5" stroke="#A7F3D0" filter="url(#shadow)"/>
+  <rect x="368" y="842" width="28" height="28" rx="8" fill="#D1FAE5"/>
+  <use href="#i-cube" x="374" y="848" width="16" height="16" color="#047857"/>
+  <text x="408" y="850" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#065F46">Local Rust Skills</text>
+  <text x="408" y="868" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#047857">in-process · typed inputs/outputs</text>
+
+  <!-- optional agent panel -->
+  <rect x="1060" y="228" width="480" height="220" rx="16" fill="#FCFBFF" stroke="#E9D5FF" stroke-dasharray="6 5" filter="url(#shadowSoft)"/>
+  <use href="#i-bot" x="1082" y="248" width="19" height="19" color="#7E22CE"/>
+  <text x="1110" y="264" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#6B21A8">Optional agent path</text>
+  <rect x="1406" y="246" width="110" height="22" rx="11" fill="#F3E8FF"/>
+  <text x="1461" y="261" text-anchor="middle" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="600" fill="#7E22CE">feature-gated</text>
+
+  <rect x="1084" y="282" width="196" height="46" rx="9" fill="#FFFFFF" stroke="#DDD6FE"/>
+  <text x="1096" y="301" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#4C1D95">AgentSupervisor</text>
+  <text x="1096" y="317" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="9.6" fill="#7E22CE">host-authorized creation</text>
+  <line x1="1280" y1="305" x2="1316" y2="305" stroke="#A78BFA" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arrow-violet)"/>
+  <rect x="1320" y="282" width="196" height="46" rx="9" fill="#FFFFFF" stroke="#DDD6FE"/>
+  <text x="1332" y="301" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#4C1D95">Agent</text>
+  <text x="1332" y="317" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="9.6" fill="#7E22CE">identity-scoped context</text>
+
+  <circle cx="1092" cy="352" r="2.4" fill="#C084FC"/>
+  <text x="1102" y="356" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.4" fill="#6B7280">budgets · cancellation · bounded delegation</text>
+  <circle cx="1092" cy="374" r="2.4" fill="#C084FC"/>
+  <text x="1102" y="378" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.4" fill="#6B7280">no registry, policy or scheduler access</text>
+  <circle cx="1092" cy="396" r="2.4" fill="#C084FC"/>
+  <text x="1102" y="400" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.4" fill="#6B7280">skill calls re-enter the normal policy path</text>
+  <text x="1092" y="428" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10" font-style="italic" fill="#9333EA">Agents are an escalation path, never the default unit of work.</text>
+
+  <!-- distributed panel -->
+  <rect x="1060" y="560" width="480" height="308" rx="16" fill="#F8FEFF" stroke="#A5F3FC" stroke-dasharray="6 5" filter="url(#shadowSoft)"/>
+  <use href="#i-server" x="1082" y="580" width="19" height="19" color="#0E7490"/>
+  <text x="1110" y="596" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#155E75">Explicit distributed path</text>
+  <rect x="1420" y="578" width="96" height="22" rx="11" fill="#CFFAFE"/>
+  <text x="1468" y="593" text-anchor="middle" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="600" fill="#0E7490">opt-in</text>
+
+  <rect x="1084" y="620" width="236" height="38" rx="8" fill="#FFFFFF" stroke="#BAE6FD"/>
+  <text x="1098" y="644" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12.2" font-weight="600" fill="#0C4A6E">DistributedExecutor</text>
+  <text x="1336" y="644" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.3" fill="#0891B2">placement policy · leases</text>
+
+  <line x1="1202" y1="658" x2="1202" y2="670" stroke="#67E8F9" stroke-width="1.8" marker-end="url(#arrow-cyan-sm)"/>
+  <rect x="1084" y="674" width="236" height="38" rx="8" fill="#FFFFFF" stroke="#BAE6FD"/>
+  <text x="1098" y="698" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12.2" font-weight="600" fill="#0C4A6E">WorkerDirectory</text>
+  <text x="1336" y="698" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.3" fill="#0891B2">freshness · load · versions</text>
+
+  <line x1="1202" y1="712" x2="1202" y2="724" stroke="#67E8F9" stroke-width="1.8" marker-end="url(#arrow-cyan-sm)"/>
+  <rect x="1084" y="728" width="236" height="38" rx="8" fill="#FFFFFF" stroke="#BAE6FD"/>
+  <text x="1098" y="752" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12.2" font-weight="600" fill="#0C4A6E">WorkerTransport</text>
+  <text x="1336" y="752" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.3" fill="#0891B2">correlated send/receive</text>
+
+  <line x1="1202" y1="766" x2="1202" y2="778" stroke="#67E8F9" stroke-width="1.8" marker-end="url(#arrow-cyan-sm)"/>
+  <rect x="1084" y="782" width="236" height="44" rx="8" fill="#ECFEFF" stroke="#22D3EE"/>
+  <text x="1098" y="809" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12.2" font-weight="700" fill="#155E75">Remote Worker</text>
+  <text x="1336" y="809" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="10.3" fill="#0E7490">exact version · fencing</text>
+
+  <line x1="1084" y1="836" x2="1516" y2="836" stroke="#E0F2FE"/>
+  <text x="1084" y="852" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif" font-size="9.8" fill="#0891B2">same contracts, placement-aware dispatch, no automatic replay</text>
+</svg>

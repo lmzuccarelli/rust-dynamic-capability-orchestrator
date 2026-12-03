@@ -48,6 +48,11 @@ User / Application
   Orchestrator -> AgentSupervisor -> Agent
 ```
 
+A slide-ready version of this diagram is available as
+[`docs/architecture-diagram.svg`](docs/architecture-diagram.svg), with a
+3200×1800 PNG export at
+[`docs/architecture-diagram.png`](docs/architecture-diagram.png).
+
 The planner proposes a plan; it does not authorize it. The runtime validates the
 graph, resolves every skill, and checks all permissions before starting work.
 Each invocation is also authorized at execution time. Skill manifest permissions
