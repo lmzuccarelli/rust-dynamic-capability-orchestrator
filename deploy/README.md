@@ -10,8 +10,6 @@ layout those wrappers should use.
 - `coordinator.json` — validated coordinator configuration example.
 - `worker.json` — validated worker configuration example.
 - `coordinator.service` / `worker.service` — systemd unit templates.
-- `../docs/OPERATIONS.md` — incident, recovery and maintenance runbook.
-- `../docs/UPGRADES.md` — upgrade, compatibility and rollback policy.
 
 The JSON examples are validated by `dco-deploy` tests. Secrets are referenced by
 environment variable, file or secret-store name; never inline a credential.
@@ -48,7 +46,8 @@ work up to the drain timeout, then force stop after the grace period. Increase
 - Protect `/var/lib/dco` and backups; journals and audit stores are sensitive.
 - Use the platform sandbox backend for untrusted external processes.
 - Do not expose metrics/health endpoints beyond the management network.
-- Follow the telemetry-hygiene rules in `../docs/OPERATIONS.md`.
+- Treat metrics labels and alert summaries as value-free; do not place
+  payloads or secret-bearing keys into telemetry.
 
 ## Limitations
 
